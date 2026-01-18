@@ -1,5 +1,8 @@
 $(document).ready(function() {
 
+	var correctCount = 0;
+	var totalCount = 0;
+
 	function getSMS() {
 		return $("textarea").val().trim()
 	}
@@ -36,6 +39,14 @@ $(document).ready(function() {
 	function handleResult(res) {
 		var wasRight = res.result == getGuess()
 
+		if (wasRight) {
+			correctCount++;
+		}
+
+		totalCount++;
+		
+		updateStats();
+
 		cleanResult()		
 		$("#result").addClass(wasRight ? "correct" : "incorrect")
 		$("#result").html("The classifier " + (wasRight ? "agrees" : "disagrees"))		
@@ -56,4 +67,16 @@ $(document).ready(function() {
 	$("input").click(function(e) {
 		$("#result").hide()
 	})
+
+	function updateStats() {
+		var accuracy = 0;
+		var incorrectCount = totalCount - correctCount;
+		
+		$("#correct-count").text(correctCount);
+		$("#incorrect-count").text(incorrectCount);
+		
+		accuracy = Math.round((correctCount / (totalCount == 0 ? 1 : totalCount)) * 100);
+		
+		$("#accuracy").text(accuracy + "%");
+	}
 })

@@ -43,3 +43,22 @@ button {
     right: 10px;
     top: 25px;
 }
+
+#stats {
+	font-size: 10px;
+	margin-top: 10px;
+	color: rgba(128, 128, 128, 0.800);
+}
+
+#stats #correct-count {
+	font-size: 10px;
+	font-weight: bold;
+	color: rgba(0, 128, 0, 0.800);
+	
+}
+
+#stats #incorrect-count {
+	font-size: 10px;
+	font-weight: bold;
+	color: rgba(224, 64, 64, 0.800);
+}
