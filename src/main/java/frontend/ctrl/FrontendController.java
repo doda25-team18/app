@@ -26,6 +26,7 @@ import jakarta.servlet.http.HttpServletRequest;
 public class FrontendController {
 
     private String modelHost;
+    private boolean showAccuracy;
 
     private int numPredictions = 0;
     private int correctPredictions = 0;
@@ -35,12 +36,14 @@ public class FrontendController {
     private int correctSpam = 0;
     private ArrayList<Float> predictionDelays = new ArrayList<>();
     static final float[] predictionBuckets = {0.02f, 0.05f, 0.1f, 0.2f, 0.5f};
+    private ArrayList<Long> timeOnWebpageValues = new ArrayList<>();
 
     private RestTemplateBuilder rest;
 
     public FrontendController(RestTemplateBuilder rest, Environment env) {
         this.rest = rest;
         this.modelHost = env.getProperty("MODEL_HOST");
+        this.showAccuracy = "true".equalsIgnoreCase(env.getProperty("SHOW_ACCURACY", "false"));
         assertModelHost();
     }
 
@@ -69,6 +72,7 @@ public class FrontendController {
     public String index(Model m) {
         m.addAttribute("hostname", modelHost);
         m.addAttribute("libVersion", VersionUtil.getVersion());
+        m.addAttribute("showAccuracy", showAccuracy);
         return "sms/index";
     }
 
@@ -87,6 +91,9 @@ public class FrontendController {
         }
         if(sms.result.equals("spam")) numSpam++;
         else numHam++;
+        if(sms.timeOnWebpage != null && sms.timeOnWebpage > 0) {
+            timeOnWebpageValues.add(sms.timeOnWebpage);
+        }
         return sms;
     }
 
@@ -121,7 +128,12 @@ public class FrontendController {
         }
         m.append("predict_latency_seconds_bucket{le=\"+Inf\"} ").append(predictionDelays.size()).append("\n");
         m.append("predict_latency_seconds_sum ").append(predictionDelays.stream().mapToDouble(Float::doubleValue).sum()).append("\n");
-        m.append("predict_latency_seconds_count " ).append(predictionDelays.size()).append("\n");
+        m.append("predict_latency_seconds_count " ).append(predictionDelays.size()).append("\n\n");
+
+        m.append("# HELP time_on_webpage_milliseconds Time spent on webpage before making a prediction\n");
+        m.append("# TYPE time_on_webpage_milliseconds gauge\n");
+        double avgTime = timeOnWebpageValues.isEmpty() ? 0.0 : timeOnWebpageValues.stream().mapToLong(Long::longValue).average().orElse(0.0);
+        m.append("time_on_webpage_milliseconds ").append(avgTime).append("\n");
         return m.toString();
     }
 

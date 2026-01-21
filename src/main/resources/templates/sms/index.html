@@ -26,5 +26,11 @@
 
 <p id="result"></p>
 
+<div id="accuracy-score" th:if="${showAccuracy}">
+<h3>Accuracy Score</h3>
+<p>Correct: <span id="correct-count">0</span> | Incorrect: <span id="incorrect-count">0</span></p>
+<p>Accuracy: <span id="accuracy-percent">0</span>%</p>
+</div>
+
 </body>
 </html>
